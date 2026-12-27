@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a headless Rays Connect server configuration in your browser.">
+  <meta name="theme-color" content="#0b161d">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Server configuration · Rays Connect</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [hidden] { display: none !important; }
+    .config-main { padding: 46px 36px 88px; }
+    .config-intro { max-width: 700px; margin-bottom: 35px; }
+    .config-intro h1 { font-size: clamp(2.4rem, 5vw, 4.3rem); margin: 0 0 10px; line-height: 1.05; letter-spacing: -.055em; }
+    .config-intro p { margin: 0; color: var(--muted); font-size: 1.08rem; }
+    .builder { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); align-items: start; gap: 24px; }
+    .settings-list { display: grid; gap: 16px; }
+    .config-panel {
+      min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 20px;
+      background: linear-gradient(145deg, #142831, #102129 60%);
+    }
+    .config-panel h2 { font-size: 1.3rem; line-height: 1.2; margin: 0 0 5px; letter-spacing: -.02em; }
+    .config-panel p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 18px; }
+    .field { min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field-label { display: block; margin: 0 0 6px; font-size: .87rem; font-weight: 650; }
+    .text-field {
+      min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      background: #0b1a21; color: var(--text); white-space: pre; overflow-x: auto;
+      font: .88rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      scrollbar-width: thin; caret-color: var(--accent);
+    }
+    .text-field:empty::before { content: attr(data-placeholder); color: var(--muted); pointer-events: none; }
+    .text-field:focus, .text-field[aria-invalid="true"] { border-color: var(--accent); }
+    .text-field[aria-invalid="true"] { border-color: #ff9a90; }
+    .choice-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 17px; }
+    .config-control {
+      appearance: none; border: 0; margin: 0; color: inherit; background: none;
+      font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .config-control:focus-visible, .text-field:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .choice {
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+      text-align: left; min-height: 75px; padding: 11px 12px; border: 1px solid var(--line);
+      border-radius: 11px; background: #0e1e25; transition: background .15s, border-color .15s;
+    }
+    .choice:hover { border-color: #63a9aa; }
+    .choice[aria-checked="true"] { border-color: var(--accent); background: #143536; }
+    .choice strong { line-height: 1.3; font-size: .87rem; }
+    .choice span { margin-top: 4px; color: var(--muted); font-size: .74rem; line-height: 1.3; }
+    .switch {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%;
+      padding: 11px 0; min-height: 48px; text-align: left; font-weight: 650; font-size: .9rem;
+    }
+    .switch-track { display: flex; align-items: center; width: 39px; height: 23px; flex: 0 0 39px; padding: 3px; border-radius: 99px; background: #29424b; }
+    .switch-track::before { content: ""; width: 17px; height: 17px; border-radius: 99px; background: var(--text); transition: transform .16s; }
+    .switch[aria-checked="true"] .switch-track { background: var(--accent); }
+    .switch[aria-checked="true"] .switch-track::before { transform: translateX(16px); background: var(--ink); }
+    .option-note { margin-top: 10px !important; }
+    .preview { position: sticky; top: 20px; }
+    .preview-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; }
+    .preview-head h2 { margin: 0; }
+    .file-tabs { display: flex; gap: 4px; padding: 4px; background: #0b1a21; border-radius: 8px; }
+    .file-tab { padding: 4px 8px; color: var(--muted); border-radius: 5px; font: .74rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .file-tab[aria-pressed="true"] { color: var(--accent); background: #1c3339; }
+    .preview pre {
+      min-height: 150px; margin: 16px 0; padding: 15px; overflow-x: auto;
+      border: 1px solid var(--line); border-radius: 10px; background: #09171e;
+      color: #b6e5e3; font: .77rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+      scrollbar-width: thin;
+    }
+    .download-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .download-actions .button { min-height: 44px; padding: 10px 13px; font-size: .83rem; font-weight: 700; }
+    .preview .config-error { color: #ffaba2; margin-bottom: 12px; }
+    .preview .config-status { margin-top: 12px; color: var(--accent); }
+    .preview .download-help { margin-top: 11px; }
+    .preview a, .option-note a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 870px) {
+      .builder { grid-template-columns: minmax(0, 1fr); }
+      .preview { position: static; }
+      .config-main { padding: 32px 24px 64px; }
+    }
+    @media (max-width: 480px) {
+      .config-main { padding-inline: 16px; }
+      .config-header { min-height: 65px; padding-inline: 16px; gap: 12px; }
+      .config-header .brand { font-size: 18px; gap: 7px; }
+      .config-header .brand img { width: 29px; height: 29px; }
+      .config-header nav { gap: 0; font-size: .84rem; }
+      .config-panel { padding: 17px; }
+      .field-grid { grid-template-columns: minmax(0, 1fr); }
+      .choice-list { grid-template-columns: minmax(0, 1fr); }
+      .choice { min-height: 51px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .choice, .switch-track::before { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="header config-header">
+    <a class="brand" href="./" aria-label="Rays Connect home"><img src="icon.png" width="36" height="36" alt=""><span>rays<span class="brand-light">connect</span></span></a>
+    <nav aria-label="Main navigation"><a class="nav-download" href="./#downloads">Downloads</a></nav>
+  </header>
+  <main class="config-main">
+    <div class="config-intro">
+      <h1>Configure your server</h1>
+      <p>Set up a headless Rays Connect server and download its configuration. Your settings stay in this browser.</p>
+    </div>
+
+    <noscript><p>Enable JavaScript to preview and download the configuration.</p></noscript>
+    <div class="builder">
+      <div class="settings-list">
+        <section class="config-panel" aria-labelledby="server-title">
+          <h2 id="server-title">Server</h2>
+          <p>Choose the local port and where Rays should keep its database and identity keys.</p>
+          <div class="field-grid">
+            <div class="field"><span class="field-label" id="port-label">Local port</span><div class="text-field" id="port" role="textbox" aria-labelledby="port-label" inputmode="numeric" contenteditable="plaintext-only" spellcheck="false">8765</div></div>
+            <div class="field"><span class="field-label" id="state-label">State directory</span><div class="text-field" id="state" role="textbox" aria-labelledby="state-label" contenteditable="plaintext-only" spellcheck="false">~/.local/state/rays-connect</div></div>
+          </div>
+        </section>
+
+        <section class="config-panel" aria-labelledby="ingress-title">
+          <h2 id="ingress-title">Incoming connections</h2>
+          <p>Choose how clients reach this server.</p>
+          <div class="choice-list" role="radiogroup" aria-labelledby="ingress-title">
+            <button type="button" class="config-control choice" role="radio" aria-checked="true" data-ingress="local"><strong>Local only</strong><span>Same device</span></button>
+            <button type="button" class="config-control choice" role="radio" aria-checked="false" tabindex="-1" data-ingress="https"><strong>Public HTTPS</strong><span>Existing proxy or Tunnel</span></button>
+            <button type="button" class="config-control choice" role="radio" aria-checked="false" tabindex="-1" data-ingress="cloudflare"><strong>Managed Cloudflare</strong><span>Rays provisions the Tunnel</span></button>
+          </div>
+          <div class="field-grid" id="https-fields" hidden>
+            <div class="field field-wide"><span class="field-label" id="origin-label">Public HTTPS origin</span><div class="text-field" id="origin" role="textbox" aria-labelledby="origin-label" contenteditable="plaintext-only" spellcheck="false" data-placeholder="https://rays.example.com"></div></div>
+          </div>
+          <div id="cloudflare-fields" hidden>
+            <div class="field-grid">
+              <div class="field field-wide"><span class="field-label" id="hostname-label">Public hostname</span><div class="text-field" id="hostname" role="textbox" aria-labelledby="hostname-label" contenteditable="plaintext-only" spellcheck="false" data-placeholder="rays.example.com"></div></div>
+              <div class="field"><span class="field-label" id="account-label">Account ID</span><div class="text-field" id="account" role="textbox" aria-labelledby="account-label" contenteditable="plaintext-only" spellcheck="false" data-placeholder="32 hexadecimal characters"></div></div>
+              <div class="field"><span class="field-label" id="zone-label">Zone ID</span><div class="text-field" id="zone" role="textbox" aria-labelledby="zone-label" contenteditable="plaintext-only" spellcheck="false" data-placeholder="32 hexadecimal characters"></div></div>
+              <div class="field field-wide"><span class="field-label" id="token-label">API token file path on the server</span><div class="text-field" id="token" role="textbox" aria-labelledby="token-label" contenteditable="plaintext-only" spellcheck="false" data-placeholder="/home/rays/.config/rays-connect/cloudflare-api-token"></div></div>
+              <div class="field field-wide"><span class="field-label" id="binary-label">cloudflared executable path</span><div class="text-field" id="binary" role="textbox" aria-labelledby="binary-label" contenteditable="plaintext-only" spellcheck="false">/usr/local/bin/cloudflared</div></div>
+            </div>
+            <button type="button" class="config-control switch" id="worker" role="switch" aria-checked="false"><span>Enable the Workers bridge</span><span class="switch-track" aria-hidden="true"></span></button>
+            <p class="option-note">Enter the token’s file path. Keep the token itself on the server. <a href="https://github.com/RaysConnect/rays-connect#let-rays-manage-the-cloudflare-tunnel-and-an-optional-worker">Cloudflare setup</a></p>
+          </div>
+        </section>
+
+        <section class="config-panel" aria-labelledby="egress-title">
+          <h2 id="egress-title">Outbound routing</h2>
+          <button type="button" class="config-control switch" id="multihop" role="switch" aria-checked="false" aria-controls="egress-fields"><span>Use a SOCKS5 gateway for multihop</span><span class="switch-track" aria-hidden="true"></span></button>
+          <div class="field-grid" id="egress-fields" hidden>
+            <div class="field field-wide"><span class="field-label" id="gateway-label">Loopback gateway</span><div class="text-field" id="gateway" role="textbox" aria-labelledby="gateway-label" contenteditable="plaintext-only" spellcheck="false">127.0.0.1:1081</div></div>
+            <div class="field"><span class="field-label" id="check-label">HTTPS check URL (optional)</span><div class="text-field" id="check" role="textbox" aria-labelledby="check-label" contenteditable="plaintext-only" spellcheck="false" data-placeholder="https://check.example.net/ip"></div></div>
+            <div class="field"><span class="field-label" id="exit-label">Expected exit IP (optional)</span><div class="text-field" id="exit" role="textbox" aria-labelledby="exit-label" contenteditable="plaintext-only" spellcheck="false" data-placeholder="192.0.2.10"></div></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="config-panel preview" aria-labelledby="preview-title">
+        <div class="preview-head">
+          <h2 id="preview-title">Configuration</h2>
+          <div class="file-tabs" id="file-tabs" aria-label="Choose a preview" hidden>
+            <button type="button" class="config-control file-tab" aria-pressed="true" data-file="server">server.json</button>
+            <button type="button" class="config-control file-tab" aria-pressed="false" data-file="cloudflare">cloudflare.json</button>
+          </div>
+        </div>
+        <pre id="preview" tabindex="0" aria-label="Configuration preview"></pre>
+        <p class="config-error" id="error" role="alert" hidden></p>
+        <div class="download-actions">
+          <button type="button" class="config-control button primary" id="download-server">Download server.json <span aria-hidden="true">↓</span></button>
+          <button type="button" class="config-control button secondary" id="download-cloudflare" hidden>Download cloudflare.json <span aria-hidden="true">↓</span></button>
+        </div>
+        <p class="config-status" id="status" role="status" hidden></p>
+        <p class="download-help">Save the files on your server and follow the <a href="https://github.com/RaysConnect/rays-connect#on-a-headless-linux-server">headless setup guide</a>.</p>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const fields = [...document.querySelectorAll('.text-field')];
+    const choices = [...document.querySelectorAll('[data-ingress]')];
+    const fileTabs = [...document.querySelectorAll('[data-file]')];
+    let ingress = 'local';
+    let previewFile = 'server';
+
+    const read = id => byId(id).textContent.trim();
+    const isOn = id => byId(id).getAttribute('aria-checked') === 'true';
+    const pretty = value => JSON.stringify(value, null, 2) + '\n';
+
+    function fieldError(id, message) {
+      const error = new Error(message);
+      error.field = id;
+      throw error;
+    }
+
+    function httpsValue(id, originOnly) {
+      const value = read(id);
+      let url;
+      try { url = new URL(value); } catch { fieldError(id, 'Enter a complete HTTPS URL.'); }
+      if (!/^https:\/\//i.test(value) || url.protocol !== 'https:' ||
+          url.username || url.password || value.includes('#') || /\s/.test(value) ||
+          (originOnly && (url.pathname !== '/' || value.includes('?')))) {
+        fieldError(id, originOnly ? 'Enter an HTTPS origin without a path or query.' : 'Enter an HTTPS check URL without credentials or a fragment.');
+      }
+      return originOnly ? url.origin : url.href;
+    }
+
+    function absolutePath(id) {
+      const value = read(id);
+      if (!value.startsWith('/') || value === '/') fieldError(id, 'Enter the absolute file path on the server.');
+      return value;
+    }
+
+    function cloudflareId(id) {
+      const value = read(id).toLowerCase();
+      if (!/^[0-9a-f]{32}$/.test(value)) fieldError(id, 'Enter the 32-character hexadecimal ID from Cloudflare.');
+      return value;
+    }
+
+    function readConfig() {
+      const port = read('port');
+      if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
+        fieldError('port', 'Enter a port between 1 and 65535.');
+      }
+      const state = read('state');
+      if (!/^(\/|~\/).+/.test(state)) fieldError('state', 'Enter a state directory starting with / or ~/.');
+      const server = {
+        listen: '127.0.0.1:' + Number(port),
+        state_dir: state,
+        admin_password_file: 'admin-password'
+      };
+      let cloudflare;
+      if (ingress === 'https') server.public_base = httpsValue('origin', true);
+      if (ingress === 'cloudflare') {
+        const hostname = read('hostname').toLowerCase();
+        if (hostname.length > 253 || !hostname.includes('.') || !hostname.split('.').every(
+          label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)
+        )) fieldError('hostname', 'Enter a hostname such as rays.example.com.');
+        cloudflare = {
+          account_id: cloudflareId('account'),
+          zone_id: cloudflareId('zone'),
+          hostname,
+          api_token_file: absolutePath('token'),
+          cloudflared_binary: absolutePath('binary'),
+          worker_bridge: isOn('worker')
+        };
+        server.cloudflare_config = 'cloudflare.json';
+      }
+      if (isOn('multihop')) {
+        const gateway = /^(127(?:\.\d{1,3}){3}|\[::1\]):(\d{1,5})$/.exec(read('gateway'));
+        if (!gateway || Number(gateway[2]) < 1 || Number(gateway[2]) > 65535 ||
+            (gateway[1][0] !== '[' && gateway[1].split('.').some(octet => String(Number(octet)) !== octet || Number(octet) > 255))) {
+          fieldError('gateway', 'Enter a loopback address and port such as 127.0.0.1:1081.');
+        }
+        server.egress_socks = gateway[1] + ':' + Number(gateway[2]);
+        if (read('check')) server.egress_check_url = httpsValue('check', false);
+        const exit = read('exit');
+        if (exit) {
+          if (!server.egress_check_url) fieldError('check', 'An expected exit IP requires an HTTPS check URL.');
+          const ipv4 = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(exit) &&
+            exit.split('.').every(octet => String(Number(octet)) === octet && Number(octet) <= 255);
+          let ipv6 = false;
+          if (/^[0-9a-f:.]+$/i.test(exit) && exit.includes(':')) {
+            try { ipv6 = new URL('http://[' + exit + ']').hostname.startsWith('['); } catch {}
+          }
+          if (!ipv4 && !ipv6) fieldError('exit', 'Enter a valid IPv4 or IPv6 address.');
+          server.egress_expect_ip = exit;
+        }
+      }
+      return {server, cloudflare};
+    }
+
+    function render() {
+      const managed = ingress === 'cloudflare';
+      byId('https-fields').hidden = ingress !== 'https';
+      byId('cloudflare-fields').hidden = !managed;
+      byId('egress-fields').hidden = !isOn('multihop');
+      byId('file-tabs').hidden = !managed;
+      byId('download-cloudflare').hidden = !managed;
+      if (!managed) previewFile = 'server';
+      for (const tab of fileTabs) tab.setAttribute('aria-pressed', String(tab.dataset.file === previewFile));
+      try {
+        byId('preview').textContent = pretty(readConfig()[previewFile]);
+      } catch {
+        byId('preview').textContent = 'Complete the settings to preview ' + previewFile + '.json.';
+      }
+    }
+
+    function clearMessages() {
+      byId('error').hidden = true;
+      byId('status').hidden = true;
+      for (const field of fields) field.removeAttribute('aria-invalid');
+    }
+
+    function selectIngress(choice) {
+      ingress = choice.dataset.ingress;
+      for (const button of choices) {
+        button.setAttribute('aria-checked', String(button === choice));
+        button.tabIndex = button === choice ? 0 : -1;
+      }
+      clearMessages();
+      render();
+    }
+
+    for (const [index, choice] of choices.entries()) {
+      choice.addEventListener('click', () => selectIngress(choice));
+      choice.addEventListener('keydown', event => {
+        const targets = {
+          ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1,
+          Home: 0, End: choices.length - 1
+        };
+        if (!Object.hasOwn(targets, event.key)) return;
+        event.preventDefault();
+        const target = choices[(targets[event.key] + choices.length) % choices.length];
+        selectIngress(target);
+        target.focus();
+      });
+    }
+    for (const id of ['worker', 'multihop']) {
+      byId(id).addEventListener('click', () => {
+        byId(id).setAttribute('aria-checked', String(!isOn(id)));
+        clearMessages();
+        render();
+      });
+    }
+    for (const field of fields) {
+      byId(field.getAttribute('aria-labelledby')).addEventListener('click', () => field.focus());
+      field.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) event.preventDefault();
+      });
+      field.addEventListener('input', () => {
+        if (/[\r\n]/.test(field.textContent)) field.textContent = field.textContent.replace(/[\r\n]+/g, ' ');
+        if (!field.textContent) field.replaceChildren();
+        clearMessages();
+        render();
+      });
+    }
+    for (const tab of fileTabs) {
+      tab.addEventListener('click', () => {
+        previewFile = tab.dataset.file;
+        render();
+      });
+    }
+
+    function download(file) {
+      clearMessages();
+      let config;
+      try {
+        config = readConfig()[file];
+      } catch (error) {
+        byId('error').textContent = error.message;
+        byId('error').hidden = false;
+        if (error.field) {
+          byId(error.field).setAttribute('aria-invalid', 'true');
+          byId(error.field).focus();
+        }
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([pretty(config)], {type: 'application/json'}));
+      link.download = file + '.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      byId('status').textContent = 'Download started for ' + file + '.json.';
+      byId('status').hidden = false;
+    }
+
+    byId('download-server').addEventListener('click', () => download('server'));
+    byId('download-cloudflare').addEventListener('click', () => download('cloudflare'));
+    render();
+  </script>
+</body>
+</html>
