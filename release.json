@@ -5,7 +5,7 @@
     "android": "v1.1.1",
     "macos": "v1.1.1",
     "linux": "v1.1.1",
-    "linuxArm64": "v1.1.0"
+    "linuxArm64": "v1.1.1"
   },
   "previousRelease": "v1.1.0"
 }
