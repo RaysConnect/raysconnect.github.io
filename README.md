@@ -7,7 +7,7 @@
 <p align="center">
   <strong>SOCKS5 and system VPN clients with flexible routing.</strong><br>
   <a href="https://raysconnect.github.io/">Official website</a> ·
-  <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.0">Latest release</a> ·
+  <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.3">Windows release</a> ·
   <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v0.2.0">Earlier downloads</a> ·
   <a href="https://github.com/RaysConnect/rays-connect/issues">Report an issue</a>
 </p>
@@ -21,27 +21,20 @@ a server profile, administrator credentials or a hosted VPN subscription.
 
 ## Downloads
 
+Android 1.1.1 uses a new signing key. Save your profile before uninstalling an older version. Ask your administrator for a replacement if your profile is private.
+
 | Platform | Version | Package | Requirements |
 | --- | --- | --- | --- |
-| Windows | **1.1.0** | [EXE](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.0/rays-connect-windows-x64-setup.exe) · [MSI](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.0/rays-connect-windows-x64.msi) | Windows 10/11 x64, Edge WebView2 |
-| Android | **1.1.0** | [ARM64 APK](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.0/rays-connect-android-arm64.apk) | Android 7.0+, ARM64 |
-| macOS | **1.1.0** | [Apple Silicon DMG](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.0/rays-connect-macos-arm64.dmg) | Apple Silicon / ARM64 |
-| Linux | **1.1.0** | [AMD64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.0/rays-connect-linux-amd64.deb) · [ARM64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.0/rays-connect-linux-arm64.deb) | Debian-based distribution, glibc 2.39+; see release notes |
+| Windows | **1.1.3** | [EXE](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.3/rays-connect-windows-x64-setup.exe) · [MSI](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.3/rays-connect-windows-x64.msi) | Windows 10/11 x64, Edge WebView2 |
+| Android | **1.1.1** | [ARM64 APK](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-android-arm64.apk) | Android 7.0+, ARM64 |
+| macOS | **1.1.1** | [Apple Silicon DMG](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-macos-arm64.dmg) | Apple Silicon / ARM64 |
+| Linux | **1.1.1** | [AMD64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-linux-amd64.deb) · [ARM64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-linux-arm64.deb) | Debian-based distribution, glibc 2.39+; see release notes |
 
 Windows EXE installs for the current user; MSI is intended for machine-wide
 deployment. Choose one format. Windows installers are not Authenticode-signed.
-The macOS 1.1.0 package is ad-hoc signed and is not Apple notarized.
+The macOS 1.1.1 package is ad-hoc signed and is not Apple notarized.
 
-**Android 0.2.0 → 1.1.0:** the public APK uses a new permanent signing key.
-Save your shareable profile before uninstalling 0.2.0, then install 1.1.0 and
-import it again. Uninstalling removes app settings and saved credentials.
-For private profiles, ask your administrator for a replacement because the app
-disables their export, sharing and copying. Keep the new installation for future
-updates signed with the same key.
-
-**Android 1.1.0 refresh:** this update retains the public 1.1.0 signing key and can be installed over the earlier public 1.1.0 APK without uninstalling.
-
-**Windows 1.1.0 refresh (17 October):** fixes VPN startup with compatible existing Windows DNS policies, makes setup errors readable, and avoids repeated delays on stalled transports. Startup, cleanup and reconnection were verified; transfer TLS errors/timeouts remain under investigation.
+**Windows 1.1.3** checks pinned connections and retires unresponsive connections from the pool. See the [Windows release notes](https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.3) for test scope and limitations.
 
 ## Get connected
 
