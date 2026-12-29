@@ -7,6 +7,7 @@
 <p align="center">
   <strong>SOCKS5 and system VPN clients with flexible routing.</strong><br>
   <a href="https://raysconnect.github.io/">Official website</a> ·
+  <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.4">Android, Mac and Linux release</a> ·
   <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.3">Windows release</a> ·
   <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v0.2.0">Earlier downloads</a> ·
   <a href="https://github.com/RaysConnect/rays-connect/issues">Report an issue</a>
@@ -16,23 +17,22 @@ Rays Connect connects your device to a Rays server through a profile supplied by
 your administrator. Choose a local SOCKS5 proxy or a system VPN, use automatic
 transport selection, and control which destinations connect directly.
 
-This is the official **download and release repository**. Downloads do not include
-a server profile, administrator credentials or a hosted VPN subscription.
+This repository hosts the [Rays Connect website](https://raysconnect.github.io/).
+To connect, import a profile from your server administrator or set up your own server.
 
 ## Downloads
 
-Android 1.1.1 uses a new signing key. Save your profile before uninstalling an older version. Ask your administrator for a replacement if your profile is private.
+Android 1.1.4 uses the public 1.1.1 signing key and can install over that release. If you have an older signing key, save your profile before uninstalling. Ask your administrator for a replacement if your profile is private.
 
 | Platform | Version | Package | Requirements |
 | --- | --- | --- | --- |
 | Windows | **1.1.3** | [EXE](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.3/rays-connect-windows-x64-setup.exe) · [MSI](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.3/rays-connect-windows-x64.msi) | Windows 10/11 x64, Edge WebView2 |
-| Android | **1.1.1** | [ARM64 APK](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-android-arm64.apk) | Android 7.0+, ARM64 |
-| macOS | **1.1.1** | [Apple Silicon DMG](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-macos-arm64.dmg) | Apple Silicon / ARM64 |
-| Linux | **1.1.1** | [AMD64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-linux-amd64.deb) · [ARM64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-linux-arm64.deb) | Debian-based distribution, glibc 2.39+; see release notes |
+| Android | **1.1.4** | [Universal APK](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/rays-connect-android-universal.apk) | Android 7.0+, ARM and x86 |
+| macOS | **1.1.4** | [Apple Silicon DMG](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/rays-connect-macos-arm64.dmg) | Apple Silicon / ARM64 |
+| Linux | **1.1.4** | [AMD64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/rays-connect-linux-amd64.deb) · [ARM64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/rays-connect-linux-arm64.deb) | Ubuntu 24.04 or compatible on AMD64, Debian 12 or compatible on ARM64 |
 
-Windows EXE installs for the current user; MSI is intended for machine-wide
-deployment. Choose one format. Windows installers are not Authenticode-signed.
-The macOS 1.1.1 package is ad-hoc signed and is not Apple notarized.
+Windows EXE installs for the current user. MSI supports machine-wide deployment. Choose one format. Windows installers are not Authenticode-signed.
+The macOS 1.1.4 package is ad-hoc signed and has no Apple notarization.
 
 **Windows 1.1.3** checks pinned connections and retires unresponsive connections from the pool. See the [Windows release notes](https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.3) for test scope and limitations.
 
@@ -47,7 +47,7 @@ The macOS 1.1.1 package is ad-hoc signed and is not Apple notarized.
    `127.0.0.1:1080`. VPN mode requires Android VPN consent or desktop administrator
    approval for the VPN helper.
 
-5. On Android, use **Settings → Add Quick Settings tile**, then accept Android's
+5. On Android, use **Settings → Add Quick Settings button**, then accept Android's
    tile prompt. Allow notifications to see connection status and the **Disconnect**
    action. The tile can start or stop the saved connection.
 
@@ -71,13 +71,19 @@ The macOS 1.1.1 package is ad-hoc signed and is not Apple notarized.
 
 ## Verification and performance
 
+**1.1.4** includes a new connection view for phones, tablets and desktops. The Android app follows the device rotation preference. Motion follows the system setting for reduced motion.
+
+The Android APK upgraded in place from 1.1.1 in an Android API 36 emulator. Desktop startup checks passed on Apple Silicon, Ubuntu 24.04 AMD64 and Debian 12 ARM64. The interface audit used 16 viewport sizes, both themes, English and Persian. See the [release notes](https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.4) for verification details.
+
+### Earlier 1.1.0 connectivity checks
+
 Windows, Android, macOS ARM64 and Linux AMD64 **1.1.0** passed bounded live SOCKS and system VPN checks.
 Mac and Ubuntu each passed 24/24 VPN web requests over about seven minutes,
 a 1 MiB download and exact upload echo. Direct-domain suffix rules passed in
 both modes, and force-close tests restored physical network routes. An initial
 Mac VPN attempt needed a stop/start before the passing runs. Linux AMD64 was
 tested on Ubuntu 26.04.1; Linux ARM64 1.1.0 is build-verified only; runtime testing was not performed.
-The Android release payload was tested on a physical Xiaomi phone, including
+The Android 1.1.0 release was tested on a physical Xiaomi phone, including
 DNS, exact upload integrity, bulk downloads and concurrent requests. VPN checks
 ran from a separate application UID. CPU, memory, thread count and temperature
 were sampled during transfers and idle periods, including the isolated WebView
@@ -103,7 +109,7 @@ installation. Releases include third-party notices and signing information.
 For example, in PowerShell:
 
 ```powershell
-Get-FileHash .\rays-connect-android-arm64.apk -Algorithm SHA256
+Get-FileHash .\rays-connect-android-universal.apk -Algorithm SHA256
 ```
 
 If Android stops the VPN after clearing recent apps or running a vendor cleaner,
@@ -112,6 +118,8 @@ reproducible problems through [GitHub Issues](https://github.com/RaysConnect/ray
 with the app version, OS, connection mode and a redacted error. Never post profiles,
 tokens, private keys or administrator passwords.
 
-This repository contains the website and release artifacts. The application source
-tree is not hosted here; GitHub's generated source archives contain the website.
-Older releases remain available alongside the current packages.
+The [application repository](https://github.com/RaysConnect/rays-connect) hosts the source code, signed Android packages, desktop installers and previous releases.
+
+## Website credits
+
+The network globe uses [Natural Earth](https://www.naturalearthdata.com/) land data via [World Atlas](https://github.com/topojson/world-atlas). Platform marks come from [Font Awesome Free](https://fontawesome.com/) by Fonticons, Inc. under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The site uses [DM Sans](fonts/OFL.txt).
