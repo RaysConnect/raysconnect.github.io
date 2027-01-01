@@ -215,8 +215,9 @@ details p { line-height: 1.6; overflow-wrap: anywhere; }
 .server>.icon { width: 22px; height: 22px; color: var(--accent); }
 .server h3 { color: var(--text); font-size: 16px; letter-spacing: -.02em; }
 .server .text-link { margin-left: auto; }
-.server-links { gap: 22px; padding-left: 24px; margin-left: 6px; border-left: 1px solid var(--line); }
-.server-links a { gap: 8px; color: var(--accent); font-weight: 500; }
+.server-links { flex-wrap: wrap; gap: 22px; padding-left: 24px; margin-left: 6px; border-left: 1px solid var(--line); }
+.server-links a { min-height: 24px; gap: 8px; color: var(--accent); font-weight: 500; }
+.server-links .server-checksum { padding-left: 24px; color: #c5d5e5; font-size: 13px; }
 .guide { padding: 52px 0 58px; border-top: 1px solid var(--line); }
 .guide-grid {
   display: grid;
@@ -318,7 +319,6 @@ footer .brand { margin-right: auto; font-size: 17px; color: var(--text); }
   .platform { --padding: 18px; }
   .server h3 { font-size: 15px; }
   .server .text-link { order: 4; width: 100%; margin-left: 0; }
-  .server .server-version { margin-left: auto; }
   .server-links a { min-height: 34px; }
   .guide-grid { grid-template-columns: 1fr; gap: 28px; margin-top: 24px; }
   .guide, .downloads { padding: 32px 0; }

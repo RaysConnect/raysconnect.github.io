@@ -1,11 +1,13 @@
 {
-  "version": "v1.1.4",
+  "version": "v1.1.5",
   "platforms": {
-    "windows": "v1.1.3",
+    "windows": "v1.1.5",
     "android": "v1.1.4",
     "macos": "v1.1.4",
     "linux": "v1.1.4",
-    "linuxArm64": "v1.1.4"
+    "linuxArm64": "v1.1.4",
+    "serverLinuxAmd64": "v1.1.5",
+    "serverLinuxArm64": "v1.1.1"
   },
-  "previousRelease": "v1.1.1"
+  "previousRelease": "v1.1.4"
 }

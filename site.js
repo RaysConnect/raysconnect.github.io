@@ -24,7 +24,8 @@ document.addEventListener('keydown', event => {
   }
 });
 
-// Each group shares a checksum file. Update its links and checksums together.
+// A release may cover only some platforms. Keep each complete set of
+// installers together and link to the checksums for the version shown.
 // The versioned HTML remains usable offline or when GitHub rate-limits the API.
 function newer(tag, current) {
   const next = tag.slice(1).split('.').map(Number);
@@ -49,27 +50,40 @@ async function checkRelease() {
     .map(asset => asset.name));
   if (!files.has('SHA256SUMS.txt')) return;
 
-  function updateGroup(cards, checksums) {
-    const versions = cards.map(card => card.querySelector('.version'));
-    const installers = cards.flatMap(card => [...card.querySelectorAll('[data-asset]')]);
-    if (!versions.every(link => newer(tag, link.textContent))) return;
-    if (!installers.every(link => files.has(link.dataset.asset))) return;
+  let updated = false;
+  const platforms = document.querySelectorAll('.platform');
+  for (const card of platforms) {
+    const version = card.querySelector('.version');
+    const installers = [...card.querySelectorAll('[data-asset]')];
+    if (!newer(tag, version.textContent)) continue;
+    if (!installers.length || !installers.every(link => files.has(link.dataset.asset))) continue;
     for (const link of installers) link.href = download + link.dataset.asset;
-    for (const link of versions) {
-      const platform = link.closest('article').querySelector('h3').textContent;
-      link.href = notes;
-      link.textContent = tag;
-      link.setAttribute('aria-label', platform + ' ' + tag + ' release notes');
-    }
-    checksums.href = download + 'SHA256SUMS.txt';
-    if (checksums.id === 'checksums') {
-      checksums.textContent = tag + ' checksums';
-      document.querySelector('#release-notes').href = notes;
-    }
+    version.href = notes;
+    version.textContent = tag;
+    version.setAttribute('aria-label', card.querySelector('h3').textContent + ' ' + tag + ' release notes');
+    updated = true;
   }
+  if (!updated) return;
 
-  updateGroup([document.querySelector('#windows')], document.querySelector('[data-windows-hash]'));
-  updateGroup([...document.querySelectorAll('.platform:not(#windows)')], document.querySelector('#checksums'));
+  const releaseNotes = document.querySelector('#release-notes');
+  if (newer(tag, releaseNotes.href.split('/').pop())) releaseNotes.href = notes;
+  const groups = new Map();
+  for (const card of platforms) {
+    const version = card.querySelector('.version').textContent;
+    if (!groups.has(version)) groups.set(version, []);
+    groups.get(version).push(card.querySelector('h3').textContent);
+  }
+  const integrity = document.querySelector('.integrity');
+  for (const link of integrity.querySelectorAll('a')) link.remove();
+  for (const [version, names] of groups) {
+    const link = document.createElement('a');
+    link.href = repository + '/releases/download/' + version + '/SHA256SUMS.txt';
+    const label = names.length === 2 ? names.join(' and ') : names.join(', ');
+    link.textContent = label + ' · ' + version + ' checksums';
+    if (version === tag) link.id = 'checksums';
+    if (names.includes('Windows')) link.dataset.windowsHash = '';
+    integrity.append(link);
+  }
 }
 
 if (location.protocol !== 'file:') checkRelease().catch(() => {});

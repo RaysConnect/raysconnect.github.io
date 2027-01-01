@@ -7,8 +7,8 @@
 <p align="center">
   <strong>SOCKS5 and system VPN clients with flexible routing.</strong><br>
   <a href="https://raysconnect.github.io/">Official website</a> ·
-  <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.4">Android, Mac and Linux release</a> ·
-  <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.3">Windows release</a> ·
+  <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.5">Windows and AMD64 server release</a> ·
+  <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.4">Android, Mac and Linux desktop release</a> ·
   <a href="https://github.com/RaysConnect/rays-connect/releases/tag/v0.2.0">Earlier downloads</a> ·
   <a href="https://github.com/RaysConnect/rays-connect/issues">Report an issue</a>
 </p>
@@ -22,11 +22,11 @@ To connect, import a profile from your server administrator or set up your own s
 
 ## Downloads
 
-Android 1.1.4 uses the public 1.1.1 signing key and can install over that release. If you have an older signing key, save your profile before uninstalling. Ask your administrator for a replacement if your profile is private.
+To update Android, install the universal APK over your current version. If Android reports a signing conflict, save your profile before uninstalling. Ask your administrator for a replacement if your profile is private.
 
 | Platform | Version | Package | Requirements |
 | --- | --- | --- | --- |
-| Windows | **1.1.3** | [EXE](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.3/rays-connect-windows-x64-setup.exe) · [MSI](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.3/rays-connect-windows-x64.msi) | Windows 10/11 x64, Edge WebView2 |
+| Windows | **1.1.5** | [EXE](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.5/rays-connect-windows-x64-setup.exe) · [MSI](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.5/rays-connect-windows-x64.msi) | Windows 10/11 x64, Edge WebView2 |
 | Android | **1.1.4** | [Universal APK](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/rays-connect-android-universal.apk) | Android 7.0+, ARM and x86 |
 | macOS | **1.1.4** | [Apple Silicon DMG](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/rays-connect-macos-arm64.dmg) | Apple Silicon / ARM64 |
 | Linux | **1.1.4** | [AMD64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/rays-connect-linux-amd64.deb) · [ARM64 DEB](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/rays-connect-linux-arm64.deb) | Ubuntu 24.04 or compatible on AMD64, Debian 12 or compatible on ARM64 |
@@ -34,7 +34,16 @@ Android 1.1.4 uses the public 1.1.1 signing key and can install over that releas
 Windows EXE installs for the current user. MSI supports machine-wide deployment. Choose one format. Windows installers are not Authenticode-signed.
 The macOS 1.1.4 package is ad-hoc signed and has no Apple notarization.
 
-**Windows 1.1.3** checks pinned connections and retires unresponsive connections from the pool. See the [Windows release notes](https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.3) for test scope and limitations.
+Use the [Windows checksums](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.5/SHA256SUMS.txt) for 1.1.5 and the [Android, macOS and Linux desktop checksums](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.4/SHA256SUMS.txt) for 1.1.4.
+
+### Headless Linux server
+
+| Architecture | Server archive | Checksum | Requirements |
+| --- | --- | --- | --- |
+| AMD64 (x86_64) | [1.1.5 tar.gz](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.5/rays-connect-server-linux-amd64.tar.gz) | [SHA-256](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.5/SHA256SUMS-headless-linux.txt) | glibc 2.34 or newer |
+| ARM64 (aarch64) | [1.1.1 tar.gz](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/rays-connect-server-linux-arm64.tar.gz) | [SHA-256](https://github.com/RaysConnect/rays-connect/releases/download/v1.1.1/SHA256SUMS-headless-linux-arm64.txt) | glibc 2.28 or newer |
+
+The JSON launcher requires Python 3.9 or newer. [Create a server configuration](https://raysconnect.github.io/server-config.html) and follow the [headless setup guide](https://github.com/RaysConnect/rays-connect#on-a-headless-linux-server).
 
 ## Get connected
 
@@ -70,6 +79,10 @@ The macOS 1.1.4 package is ad-hoc signed and has no Apple notarization.
   administrator manages profiles, quotas and server infrastructure.
 
 ## Verification and performance
+
+See the [Windows and AMD64 server 1.1.5 release notes](https://github.com/RaysConnect/rays-connect/releases/tag/v1.1.5) for connection recovery changes and test results.
+
+### Earlier 1.1.4 checks
 
 **1.1.4** includes a new connection view for phones, tablets and desktops. The Android app follows the device rotation preference. Motion follows the system setting for reduced motion.
 
